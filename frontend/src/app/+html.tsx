@@ -1,6 +1,6 @@
 // Web only: the HTML shell every static page is rendered into (runs at build time in Node, not in the browser).
 // Adds what iPhone Safari / Android Chrome need for "Add to Home Screen" as a standalone app (PWA).
-import { ScrollViewStyleReset } from 'expo-router/html';
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
 const registerSw = `
@@ -10,9 +10,11 @@ if ('serviceWorker' in navigator) {
   });
 }`;
 
+// SDK 58: headNodes / bodyNodes carry the app's JS bundles, CSS and fonts. Leaving them out renders a BLANK page.
 export default function Root({ children }: PropsWithChildren) {
+  const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();
   return (
-    <html lang="en">
+    <html lang="en" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -34,8 +36,12 @@ export default function Root({ children }: PropsWithChildren) {
 
         <ScrollViewStyleReset />
         <script dangerouslySetInnerHTML={{ __html: registerSw }} />
+        {headNodes}
       </head>
-      <body>{children}</body>
+      <body {...bodyAttributes}>
+        {children}
+        {bodyNodes}
+      </body>
     </html>
   );
 }

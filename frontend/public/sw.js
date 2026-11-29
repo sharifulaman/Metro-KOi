@@ -2,7 +2,7 @@
 // - Pages (navigations): network first, fall back to the cached copy (or the cached home page) when offline.
 // - Hashed build files (/_expo/static/…) and /assets/…: cache first (their names change on every build).
 // - Other origins (Supabase, Google Maps, fonts CDN) are never touched.
-const CACHE = 'metro-koi-v1';
+const CACHE = 'metro-koi-v3';
 const SHELL = ['/', '/manifest.json', '/apple-touch-icon.png', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

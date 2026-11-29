@@ -174,6 +174,7 @@ export function LiveReal() {
 
   // where the rider is relative to the line
   const nearestName = nearest ? nameAt(nearest.index) : '';
+  /** every tap brings the map straight back to the rider's current GPS position (after panning away too) */
   const locate = async () => {
     const fix = user ?? (await requestLocation());
     setSelTrain(undefined);
@@ -183,11 +184,13 @@ export function LiveReal() {
     setUserFocus(fix ? { lat: fix.lat, lng: fix.lng } : null);
     setRecenter((n) => n + 1);
   };
-  /** locate is a switch: a second tap turns it off and goes back to the normal view */
-  const stopLocate = () => {
-    setUserFocus(null);
-    setLocNote(null);
-    setRecenter((n) => n + 1);
+  /**
+   * Google-Maps-style locate button, every tap also brings the map back to the rider's position:
+   * 1st tap: centre on the GPS dot (north up) · 2nd tap: the map turns with the phone (compass) · 3rd tap: north up again.
+   */
+  const onLocatePress = () => {
+    if (userFocus && !view3d) setHeadingUp((v) => !v);
+    void locate();
   };
   // while it is on, the map follows the rider as their position updates
   useEffect(() => {
@@ -361,7 +364,15 @@ export function LiveReal() {
               {view3d ? (
                 <IconButton icon="map" size="sm" elevated active={realMap} accessibilityLabel={t(realMap ? 'live.realMapOff' : 'live.realMapOn')} onPress={() => setRealMap(!realMap)} testID="real-map" />
               ) : null}
-              <IconButton icon="locate" size="sm" elevated active={!!userFocus} accessibilityLabel={t('live.locate')} onPress={() => (userFocus ? stopLocate() : void locate())} testID="locate" />
+              <IconButton
+                icon={userFocus && headingUp ? 'compass' : 'locate'}
+                size="sm"
+                elevated
+                active={!!userFocus}
+                accessibilityLabel={t(userFocus ? (headingUp ? 'map.northUp' : 'map.headingUp') : 'live.locate')}
+                onPress={onLocatePress}
+                testID="locate"
+              />
               <IconButton icon={near ? 'zoomOut' : 'zoomIn'} size="sm" elevated accessibilityLabel={t(near ? 'live.zoomOut' : 'live.zoomIn')} onPress={() => setNear((v) => !v)} testID="zoom" />
             </Stack>
           </Stack>

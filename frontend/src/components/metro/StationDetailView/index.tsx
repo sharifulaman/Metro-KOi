@@ -131,6 +131,12 @@ export function StationDetailView(p: StationDetailViewProps) {
             </View>
           ))}
 
+          {p.fullDay ? (
+            <View style={{ marginTop: 8 }}>
+              <Button label={p.fullDay.label} icon="clock" variant="secondary" fullWidth height={46} onPress={p.fullDay.onPress} testID="station-full-day" />
+            </View>
+          ) : null}
+
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
             {p.facts.map((f) => (
               <Pressable key={f.label} disabled={!f.onPress} onPress={f.onPress} accessibilityRole={f.onPress ? 'button' : undefined} style={{ flex: 1, gap: 2, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 16, backgroundColor: f.active ? c.brandTint : c.surfaceAlt, borderWidth: f.active ? 1.5 : 0, borderColor: c.brand }}>

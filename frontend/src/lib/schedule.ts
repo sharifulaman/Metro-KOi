@@ -307,6 +307,28 @@ export function stationDepartures(
   return res;
 }
 
+export interface StationTrainTime {
+  trainId: string;
+  /** seconds of day the train reaches / leaves the station */
+  arriveSec: number;
+  departSec: number;
+}
+
+/**
+ * Every scheduled train at a station in one direction for a whole service day (station page "full day").
+ * Empty where trains do not stop in that direction (SB at Motijheel, NB at Uttara North).
+ */
+export function stationDaySchedule(tt: TimetableFile, m: RunModel, stationId: string, dt: DayType, dir: Direction): StationTrainTime[] {
+  const i = m.stationIds.indexOf(stationId);
+  if (i < 0 || (dir === 'SB' && i === m.stationIds.length - 1) || (dir === 'NB' && i === 0)) return [];
+  const { arrive, depart } = offsetsFor(m, dir, i);
+  return terminalDepartures(tt, dt, dir).map((d) => ({
+    trainId: d.trainId,
+    arriveSec: Math.round(d.departSec + arrive),
+    departSec: Math.round(d.departSec + depart),
+  }));
+}
+
 export function fareFor(fares: FaresFile | null, fromId: string, toId: string): number | null {
   if (!fares?.amounts) return null;
   return fares.amounts[`${fromId}|${toId}`] ?? fares.amounts[`${toId}|${fromId}`] ?? null;

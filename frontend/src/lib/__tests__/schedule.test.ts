@@ -22,6 +22,7 @@ import {
   positionAt,
   runStops,
   secToHHMM,
+  stationDaySchedule,
   stationDepartures,
   terminalDepartures,
 } from '../schedule.ts';
@@ -208,4 +209,17 @@ test("timetable's own holiday list runs the Friday timetable", () => {
   const withHoliday = { ...tt, holidays: ['2026-11-08'] };
   assert.equal(dayTypeOf(withHoliday, SUN_0820), 'holiday');
   assert.equal(dayTypeOf(tt, SUN_0820), 'sun_thu');
+});
+
+test('station full day: every terminal train, shifted by the station offset; none at the far terminus', () => {
+  const m = buildRunModel(stations, 40, 30);
+  const sb = stationDaySchedule(tt, m, 'farmgate', 'sun_thu', 'SB');
+  const term = terminalDepartures(tt, 'sun_thu', 'SB');
+  assert.equal(sb.length, term.length);
+  const i = m.stationIds.indexOf('farmgate');
+  assert.equal(sb[0].departSec, Math.round(term[0].departSec + m.depart[i]));
+  assert.ok(sb.every((x) => x.departSec >= x.arriveSec));
+  assert.equal(stationDaySchedule(tt, m, 'uttara-north', 'sun_thu', 'NB').length, 0);
+  assert.equal(stationDaySchedule(tt, m, 'motijheel', 'fri', 'SB').length, 0);
+  assert.equal(stationDaySchedule(tt, m, 'nowhere', 'sat', 'SB').length, 0);
 });

@@ -131,8 +131,18 @@ export const en = {
     kmShort: 'km',
     view3dShort: 'View in 3D',
     view3dStation: 'View station in 3D',
+    fullDay: 'All trains today',
   },
   stations: {
+  stationDay: {
+    title: 'Trains all day',
+    towards: 'Towards {{name}}',
+    summary: '{{n}} trains · first {{first}} · last {{last}}',
+    next: 'Next train {{time}} · in {{n}} min',
+    nextNow: 'Next train {{time}} · arriving now',
+    count: '{{n}}',
+    note: 'Estimated arrival times at this station, worked out from the terminal timetable; may be 1–2 min early or late.',
+  },
     title: 'Stations',
     timetable: 'Timetable',
     next: 'Next',

@@ -27,6 +27,8 @@ export interface StationDetailViewProps {
   name: string;
   dirs: StationDetailDir[];
   facts: { icon: 'pin' | 'layers' | 'locate'; value: string; label: string; onPress?: () => void; active?: boolean }[];
+  /** button under the next-train cards that opens the station's whole-day list */
+  fullDay?: { label: string; onPress(): void };
   journeyLabel: string;
   view3dLabel?: string;
   backLabel: string;

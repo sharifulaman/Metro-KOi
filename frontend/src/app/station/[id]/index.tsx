@@ -121,6 +121,7 @@ function StationReal() {
         { icon: 'layers', value: t('station.platformsCount', { n: fmtNum(2, lang) }), label: t('station.platforms'), active: platformsOn, onPress: () => setPlatformsOn((v) => !v) },
         { icon: 'locate', value: away != null ? (away >= 1000 ? `${fmtNum((away / 1000).toFixed(1), lang)} ${t('station.kmShort')}` : t('station.metersShort', { n: fmtNum(away, lang) })) : '—', label: t('station.fromYou') },
       ]}
+      fullDay={{ label: t('station.fullDay'), onPress: () => router.push({ pathname: '/station/[id]/schedule', params: { id: st.id } }) }}
       journeyLabel={t('station.journeyFrom')}
       backLabel={t('common.back')}
       favouriteLabel={t('common.favourite')}

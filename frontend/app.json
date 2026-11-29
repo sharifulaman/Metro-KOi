@@ -32,7 +32,23 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "static",
+      "name": "Metro Koi",
+      "shortName": "MetroKoi",
+      "description": "Dhaka MRT Line 6 live tracker — real-time train positions, fares & card balance",
+      "lang": "en",
+      "scope": "/",
+      "themeColor": "#0E9F6E",
+      "backgroundColor": "#FFFFFF",
+      "orientation": "portrait",
+      "display": "standalone",
+      "startUrl": "/",
+      "pwa": {
+        "enabled": true,
+        "offlineMode": "true"
+      }
     },
     "plugins": [
       "expo-router",

@@ -33,6 +33,7 @@ export const en = {
     tilt2d: 'Switch to 2D map',
     youAre: 'You are {{m}} from {{name}}',
     locationOff: 'Location is off. Allow it to see where you are on the map.',
+    noCompass: "Compass access was not allowed, so the map can't turn with your phone.",
     gpsOff: "Your phone's location (GPS) is off. Turn it on to see where you are.",
     youHere: 'You are here',
     locate: 'Locate me',

@@ -12,7 +12,7 @@ import { fractionOf, trainSegment, useTrains } from '@/features/map/useTrains';
 import { useRiderSession } from '@/features/rider/useRiderSession';
 import { useStartRide } from '@/features/rider/useStartRide';
 import { useAutoRide } from '@/store/autoRide';
-import { useHeading } from '@/features/gates/useHeading';
+import { requestHeadingPermission, useHeading } from '@/features/gates/useHeading';
 import { useDepartures } from '@/features/stations/useDepartures';
 import { useBestTrain } from '@/features/stations/useBestTrain';
 import { stationAltName, stationName, useStations } from '@/features/stations/useStations';
@@ -55,13 +55,13 @@ export function LiveReal() {
   const [liveOnly, setLiveOnly] = useState(false);
   const [userFocus, setUserFocus] = useState<{ lat: number; lng: number } | null>(null);
   // why locate found no position: the permission was refused, or the phone's GPS is switched off
-  const [locNote, setLocNote] = useState<null | 'denied' | 'gpsOff'>(null);
+  const [locNote, setLocNote] = useState<null | 'denied' | 'gpsOff' | 'noCompass'>(null);
   const { user, travel, request: requestLocation } = useScreenLocation({ fast: true });
   const compassHeading = useHeading(headingUp && !!user);
   // on the move the GPS course is truer than the compass
   const myHeading = user && (user.speed ?? 0) > 2 && user.course != null ? user.course : compassHeading;
   // a position arrived after all (GPS switched on, permission given in settings): the note has done its job
-  if (locNote && user) setLocNote(null);
+  if (locNote && locNote !== 'noCompass' && user) setLocNote(null);
 
   // standing at / near a station: the sheet follows that station by itself and updates as the rider moves
   const nearest = user ? nearestStation(user, model.chainage.map((m) => fractionOf(model, m)), model.stationIds) : null;
@@ -184,13 +184,23 @@ export function LiveReal() {
     setUserFocus(fix ? { lat: fix.lat, lng: fix.lng } : null);
     setRecenter((n) => n + 1);
   };
-  /**
-   * Google-Maps-style locate button, every tap also brings the map back to the rider's position:
-   * 1st tap: centre on the GPS dot (north up) · 2nd tap: the map turns with the phone (compass) · 3rd tap: north up again.
-   */
+  /** locate button: on the rider already -> jump to their nearest metro station; otherwise back to the rider */
   const onLocatePress = () => {
-    if (userFocus && !view3d) setHeadingUp((v) => !v);
+    if (userFocus && nearestId && !headingUp && !view3d) {
+      selectStation(nearestId);
+      setRecenter((n) => n + 1);
+      return;
+    }
     void locate();
+  };
+  /** rotate button: the map turns with the phone (compass) or goes back to north up; turning it on also centres on the rider */
+  const toggleHeading = async () => {
+    if (headingUp) return setHeadingUp(false);
+    // iPhone browsers ask for the compass here (it must come from the tap itself, before any other await)
+    const allowed = await requestHeadingPermission();
+    if (!allowed) return setLocNote('noCompass');
+    if (!userFocus) void locate();
+    setHeadingUp(true);
   };
   // while it is on, the map follows the rider as their position updates
   useEffect(() => {
@@ -318,7 +328,7 @@ export function LiveReal() {
         // the rider's own dot is hidden while they ride: they are the "YOU" train
         user={rider.session || !user ? undefined : { ...user, heading: myHeading }}
         headingUp={headingUp && myHeading != null && !view3d}
-        compass={user && !rider.session && !view3d ? { headingUp, onPress: () => setHeadingUp((v) => !v), label: t(headingUp ? 'map.northUp' : 'map.headingUp') } : undefined}
+        // no separate compass button: the locate button cycles centre -> turn with phone -> north up
         tilt={view3d}
         recenterKey={recenter}
         topInset={playback.active ? 330 : 200}
@@ -364,19 +374,32 @@ export function LiveReal() {
               {view3d ? (
                 <IconButton icon="map" size="sm" elevated active={realMap} accessibilityLabel={t(realMap ? 'live.realMapOff' : 'live.realMapOn')} onPress={() => setRealMap(!realMap)} testID="real-map" />
               ) : null}
+              {/* locate: 1st tap = the rider's GPS position, next tap = their nearest metro station, then back again */}
               <IconButton
-                icon={userFocus && headingUp ? 'compass' : 'locate'}
+                icon={userFocus ? 'locate' : 'locateIdle'}
                 size="sm"
                 elevated
                 active={!!userFocus}
-                accessibilityLabel={t(userFocus ? (headingUp ? 'map.northUp' : 'map.headingUp') : 'live.locate')}
+                accessibilityLabel={t('live.locate')}
                 onPress={onLocatePress}
                 testID="locate"
               />
+              {/* rotate: the map turns with the phone / north up again (2D only) */}
+              {!view3d ? (
+                <IconButton
+                  icon="navigate"
+                  size="sm"
+                  elevated
+                  active={headingUp}
+                  accessibilityLabel={t(headingUp ? 'map.northUp' : 'map.headingUp')}
+                  onPress={() => void toggleHeading()}
+                  testID="heading"
+                />
+              ) : null}
               <IconButton icon={near ? 'zoomOut' : 'zoomIn'} size="sm" elevated accessibilityLabel={t(near ? 'live.zoomOut' : 'live.zoomIn')} onPress={() => setNear((v) => !v)} testID="zoom" />
             </Stack>
           </Stack>
-          {locNote ? <InfoNote icon="gpsOff" tone="danger" text={t(locNote === 'gpsOff' ? 'live.gpsOff' : 'live.locationOff')} /> : null}
+          {locNote ? <InfoNote icon="gpsOff" tone="danger" text={t(locNote === 'gpsOff' ? 'live.gpsOff' : locNote === 'noCompass' ? 'live.noCompass' : 'live.locationOff')} /> : null}
           {view3d && realMap && mapStatus === 'fail' ? <InfoNote icon="map" tone="danger" text={t('live.mapDataFail')} /> : null}
           {geometry === 'TO_FETCH' ? <InfoNote icon="map" text={t('live.schematicNote')} /> : null}
         </Stack>

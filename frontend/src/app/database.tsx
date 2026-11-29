@@ -1,9 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
-
 import { ScreenHeader } from '@/components/metro';
 import { Card, IconTile, InfoNote, ListRow, Screen, SectionLabel, Text } from '@/components/ui';
 import { useT } from '@/i18n';
-import { config } from '@/lib/config';
+import { dbConfigured as configured, useDbStatus } from '@/features/db/useDbStatus';
 import { fmtNum } from '@/lib/fmt';
 import { zustandStorage } from '@/lib/storage';
 import { tileCount } from '@/lib/tileCache';
@@ -13,32 +11,10 @@ import { useSettings } from '@/store/settings';
 import { useWallet } from '@/store/wallet';
 import { goBack } from '@/lib/nav';
 
-interface Remote {
-  version?: string;
-  updatedAt?: string;
-  trains: number;
-}
-
-const configured = !!config.supabaseUrl && !!config.supabaseAnonKey;
-
-/** Asks Supabase (read-only tables) what it holds right now. */
-async function fetchRemote(): Promise<Remote> {
-  const headers = { apikey: config.supabaseAnonKey, Authorization: `Bearer ${config.supabaseAnonKey}` };
-  const base = `${config.supabaseUrl}/rest/v1`;
-  const [tt, tr] = await Promise.all([
-    fetch(`${base}/timetable?id=eq.1&select=version,updated_at`, { headers }),
-    fetch(`${base}/trains?select=id`, { headers }),
-  ]);
-  if (!tt.ok) throw new Error('timetable ' + tt.status);
-  const row = ((await tt.json()) as { version: string; updated_at: string }[])[0];
-  const trains = tr.ok ? ((await tr.json()) as unknown[]).length : 0;
-  return { version: row?.version, updatedAt: row?.updated_at, trains };
-}
-
 /** Database: which data lives in the cloud (Supabase) and which stays on this phone. */
 export default function DatabaseScreen() {
   const { t, lang } = useT();
-  const q = useQuery({ queryKey: ['db-info'], queryFn: fetchRemote, enabled: configured, retry: false });
+  const q = useDbStatus();
   const trips = useHistory((s) => s.items.length);
   const cards = useWallet((s) => s.cards.length);
   const lastScan = useCard((s) => !!s.last);
@@ -50,7 +26,7 @@ export default function DatabaseScreen() {
     // storage unavailable
   }
 
-  const status = !configured ? t('db.offline') : q.isPending ? t('db.checking') : q.isError ? t('db.unreachable') : t('db.connected');
+  const status = t(`db.${q.state}`);
   const at = q.data?.updatedAt ? new Date(q.data.updatedAt).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB') : t('db.unknown');
   const n = (v: number) => fmtNum(v, lang);
 

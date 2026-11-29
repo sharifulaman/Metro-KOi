@@ -82,23 +82,31 @@ function useLocationCore(opts: LocationOptions, focused: boolean): Located {
     return () => sub.remove();
   }, []);
 
-  // never prompts by itself: it only follows the position when location is already allowed
+  // never prompts by itself: it only follows the position when location is already allowed.
+  // The answer can change while this screen is mounted (the first-launch prompt is answered after the screen
+  // opened, or the rider allows it in Settings), so it is read again whenever the screen or the app comes to the
+  // front, and every 2 s while no answer has been given yet.
   useEffect(() => {
+    if (granted || !focused || !foreground) return undefined;
     let alive = true;
-    void (async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = async () => {
       try {
         const perm = await Location.getForegroundPermissionsAsync();
         if (!alive) return;
         setStatus(perm.granted ? 'granted' : perm.canAskAgain ? 'unknown' : 'denied');
         setGranted(perm.granted);
+        if (!perm.granted && perm.canAskAgain) timer = setTimeout(() => void check(), 2000);
       } catch {
         // no location service here: the map simply has no blue dot
       }
-    })();
+    };
+    void check();
     return () => {
       alive = false;
+      if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [granted, focused, foreground]);
 
   // the GPS runs only while this screen is in front AND the app is open: a hidden tab or a backgrounded app costs nothing
   const on = enabled && focused && foreground && granted;
@@ -106,6 +114,13 @@ function useLocationCore(opts: LocationOptions, focused: boolean): Located {
     if (!on) return undefined;
     let cancelled = false;
     let sub: Location.LocationSubscription | null = null;
+    // the phone's last known position at once, so the screen need not wait for a fresh GPS lock
+    void Location.getLastKnownPositionAsync()
+      .then((p) => {
+        if (cancelled || !p) return;
+        setUser((cur) => cur ?? { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy ?? undefined });
+      })
+      .catch(() => undefined);
     void Location.watchPositionAsync(fast ? FAST : slow ? SLOW : NORMAL, (p) => {
       if (cancelled) return;
       setUser({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy ?? undefined, speed: p.coords.speed, course: p.coords.heading != null && p.coords.heading >= 0 ? p.coords.heading : null });

@@ -66,14 +66,15 @@ export function LiveReal() {
   // standing at / near a station: the sheet follows that station by itself and updates as the rider moves
   const nearest = user ? nearestStation(user, model.chainage.map((m) => fractionOf(model, m)), model.stationIds) : null;
   const nearbyId = nearest && nearest.metres <= AT_STATION_M ? model.stationIds[nearest.index] : undefined;
-  const [seenNearby, setSeenNearby] = useState<string | undefined>();
-  if (nearbyId !== seenNearby) {
-    setSeenNearby(nearbyId);
-    if (nearbyId) setSelStation(undefined);
+  const nearestId = nearest ? model.stationIds[nearest.index] : undefined;
+  // a new nearest station (first fix, or the rider moved along the line) takes over from a station picked by hand
+  const [seenNearest, setSeenNearest] = useState<string | undefined>();
+  if (nearestId !== seenNearest) {
+    setSeenNearest(nearestId);
+    if (nearestId) setSelStation(undefined);
   }
 
   // the station the sheet shows: one the rider picked, else the nearest to their location, else the saved favourite / default
-  const nearestId = nearest ? model.stationIds[nearest.index] : undefined;
   const focusId = selStation ?? nearbyId ?? nearestId ?? favourites[0] ?? config.defaultStationId;
   const focus = byId[focusId];
   const focusIdx = model.stationIds.indexOf(focusId);

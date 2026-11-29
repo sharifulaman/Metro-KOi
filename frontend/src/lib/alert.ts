@@ -12,7 +12,13 @@ export interface AlertAction {
  */
 export function showAlert(title: string, message: string, okLabel: string, extra?: AlertAction) {
   if (Platform.OS === 'web') {
-    if (typeof window !== 'undefined') window.alert(`${title}\n\n${message}`);
+    if (typeof window === 'undefined') return;
+    // with a second action the browser asks OK / Cancel: OK runs that action
+    if (extra) {
+      if (window.confirm(`${title}\n\n${message}\n\nOK = ${extra.label}`)) extra.onPress?.();
+    } else {
+      window.alert(`${title}\n\n${message}`);
+    }
     return;
   }
   Alert.alert(title, message, [

@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Platform } from 'react-native';
 
 import { ScreenHeader } from '@/components/metro';
 import { Card, IconTile, InfoNote, ListRow, Screen, SectionLabel, Segmented, SwitchRow, Text } from '@/components/ui';
@@ -66,7 +67,10 @@ export default function MoreScreen() {
       <Card padding={3}>
         <SwitchRow label={t('more.demo')} subtitle={t('more.demoSub')} value={demo} onValueChange={setDemo} divider testID="demo-switch" />
         <SwitchRow label={t('more.shareRides')} subtitle={t('more.shareRidesSub')} value={shareRides} onValueChange={useSettings.getState().setShareRides} divider testID="share-switch" />
-        <SwitchRow label={t('more.autoBg')} subtitle={t('more.autoBgSub')} value={autoBg} onValueChange={toggleAutoBg} divider testID="auto-bg-switch" />
+        {/* background geofencing needs the native app: browsers (and iPhone home-screen web apps) cannot run it */}
+        {Platform.OS !== 'web' ? (
+          <SwitchRow label={t('more.autoBg')} subtitle={t('more.autoBgSub')} value={autoBg} onValueChange={toggleAutoBg} divider testID="auto-bg-switch" />
+        ) : null}
         <SwitchRow label={t('more.notifications')} value={notifications} onValueChange={(on) => (on ? void enableNotifications().then(setNotifications) : setNotifications(false))} divider />
         <ListRow title={t('more.timetable')} leading={<IconTile icon="calendar" tone="neutral" />} chevron divider onPress={() => router.push('/timetable')} />
         <ListRow title={t('sim.more')} subtitle={t('sim.moreSub')} leading={<IconTile icon="box" tone="neutral" />} chevron divider onPress={() => router.push('/simulation')} testID="more-sim" />

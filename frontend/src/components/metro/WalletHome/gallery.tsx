@@ -25,6 +25,7 @@ function Demo({ known }: { known: boolean }) {
         onIndexChange={setIndex}
         balance={{ label: 'Current balance', badgeLabel: known ? 'Read from card' : 'History only', badgeTone: known ? 'brand' : 'neutral', amount: known ? '340' : null, caption: 'Last tap: today 08:12', noInfoTitle: 'Balance: no info' }}
         scanLabel="Scan card"
+        rechargeLabel="Recharge"
         historyLabel="Trip history"
         editLabel="Edit"
         recentLabel="Recent trips"
@@ -32,6 +33,7 @@ function Demo({ known }: { known: boolean }) {
         onAdd={() => {}}
         onViewAll={() => {}}
         onScan={() => {}}
+        onRecharge={() => {}}
         onHistory={() => {}}
         onEdit={() => {}}
       />

@@ -40,6 +40,7 @@ export interface WalletHomeProps {
   onIndexChange(index: number): void;
   balance: WalletHomeBalance;
   scanLabel: string;
+  rechargeLabel: string;
   historyLabel: string;
   editLabel: string;
   recentLabel: string;
@@ -47,6 +48,7 @@ export interface WalletHomeProps {
   onAdd(): void;
   onViewAll(): void;
   onScan(): void;
+  onRecharge(): void;
   onHistory(): void;
   onEdit(): void;
   testID?: string;

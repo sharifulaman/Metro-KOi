@@ -106,6 +106,9 @@ export function WalletHome(p: WalletHomeProps) {
 
       <View style={{ marginTop: 14, marginHorizontal: gutter + 4 }}>
         <Button label={p.scanLabel} icon="nfc" fullWidth onPress={p.onScan} testID="wallet-scan" />
+        <View style={{ marginTop: 8 }}>
+          <Button label={p.rechargeLabel} icon="wallet" variant="secondary" size="md" fullWidth onPress={p.onRecharge} testID="wallet-recharge" />
+        </View>
         {/* history and edit always share one row; dense buttons keep each label on a single line on most phones */}
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
           <View style={{ flex: 1, minWidth: 0 }}>

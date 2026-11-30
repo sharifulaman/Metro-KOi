@@ -379,6 +379,20 @@ export const en = {
     noAtms: 'No ATM booth reported.',
     unconfirmed: 'Not confirmed',
   },
+
+  recharge: {
+    button: 'Recharge',
+    title: 'Online recharge',
+    step1: '1. Log in on the website. First time: register and add your card.',
+    step2: '2. Choose the card, enter an amount (at least ৳100) and pay.',
+    step3: '3. Tap the card on an AVM at a metro station. Only then is the money added to the card.',
+    step4: '4. Then scan the card here to see the balance.',
+    pending: 'You cannot start a new online recharge until the last one is completed on an AVM.',
+    safety: 'You pay on the rapidpass.com.bd website. Metro Koi never sees your password or payment details.',
+    open: 'Open the Rapid Pass website',
+    openFailed: 'Could not open the browser. Open rapidpass.com.bd yourself.',
+  },
+
   card: {
     title: 'Card',
     hold: 'Hold your card to the back of the phone',

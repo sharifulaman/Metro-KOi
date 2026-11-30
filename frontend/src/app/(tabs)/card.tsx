@@ -51,6 +51,7 @@ export default function CardScreen() {
         noInfoTitle: t('card.noBalanceInfo'),
       }}
       scanLabel={t('card.scanCard')}
+      rechargeLabel={t('recharge.button')}
       historyLabel={t('card.history')}
       editLabel={t('card.edit')}
       recentLabel={t('card.recentTrips')}
@@ -58,6 +59,7 @@ export default function CardScreen() {
       onAdd={() => router.push('/card/add')}
       onViewAll={() => router.push('/card/saved')}
       onScan={() => router.push('/card/scan')}
+      onRecharge={() => router.push('/card/recharge')}
       onHistory={() => router.push('/history')}
       onEdit={() => router.push(`/card/manual?id=${focused.id}`)}
     />

@@ -35,8 +35,7 @@ export default function MoreScreen() {
         }),
     });
   };
-  const demo = useSettings((s) => s.demo !== false);
-  const { setLang, setThemeMode, setNotifications, setDemo } = useSettings.getState();
+  const { setLang, setThemeMode, setNotifications } = useSettings.getState();
   const [showCredits, setShowCredits] = useState(false);
   const db = useDbStatus();
   const dbTone = db.state === 'connected' ? 'live' : db.state === 'checking' ? 'neutral' : 'danger';
@@ -65,7 +64,6 @@ export default function MoreScreen() {
         ]}
       />
       <Card padding={3}>
-        <SwitchRow label={t('more.demo')} subtitle={t('more.demoSub')} value={demo} onValueChange={setDemo} divider testID="demo-switch" />
         <SwitchRow label={t('more.shareRides')} subtitle={t('more.shareRidesSub')} value={shareRides} onValueChange={useSettings.getState().setShareRides} divider testID="share-switch" />
         {/* background geofencing needs the native app: browsers (and iPhone home-screen web apps) cannot run it */}
         {Platform.OS !== 'web' ? (

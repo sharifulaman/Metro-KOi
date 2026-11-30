@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -27,6 +28,9 @@ export function StationDetailView(p: StationDetailViewProps) {
   const { c } = useTheme();
   const { gutter } = useResponsive();
   const insets = useSafeAreaInsets();
+  const sv = p.services;
+  // both dropdowns start closed, so the train times stay near the top
+  const [open, setOpen] = useState({ shops: false, atms: false });
   const glass = { position: 'absolute' as const, top: 22 + insets.top, width: 46, height: 46, borderRadius: 23, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: c.glassMap, boxShadow: '0 4px 14px rgba(14,26,22,0.16)' };
   return (
     <View testID={p.testID} style={{ flex: 1, backgroundColor: c.bg }}>
@@ -103,6 +107,58 @@ export function StationDetailView(p: StationDetailViewProps) {
           <Text size={32} lh={1.25} weight={700}>
             {p.name}
           </Text>
+
+          {sv ? (
+            <View testID="station-services" style={{ marginTop: 4 }}>
+              {[
+                { key: 'shops' as const, title: sv.shopsTitle, count: sv.shopsCount, empty: sv.noShops, rows: sv.shops },
+                { key: 'atms' as const, title: sv.atmsTitle, count: sv.atmsCount, empty: sv.noAtms, rows: sv.atms },
+              ].map((box) => (
+                <View key={box.key} style={{ marginTop: 8, borderRadius: 22, backgroundColor: c.surface, borderWidth: 1, borderColor: c.outline }}>
+                  <Pressable accessibilityRole="button" aria-expanded={open[box.key]} onPress={() => setOpen((o) => ({ ...o, [box.key]: !o[box.key] }))} testID={'station-' + box.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 50, paddingHorizontal: 14 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text size={15} lh={1.4} weight={700}>
+                        {box.title}
+                      </Text>
+                    </View>
+                    <View style={{ minWidth: 28, paddingVertical: 2, paddingHorizontal: 9, borderRadius: 999, backgroundColor: c.surfaceAlt }}>
+                      <Text size={12.5} lh={1.4} weight={700} tone="muted" align="center" numeric>
+                        {box.count}
+                      </Text>
+                    </View>
+                    {/* the one chevron we have points right: turned down when closed, up when open */}
+                    <View style={{ transform: [{ rotate: open[box.key] ? '-90deg' : '90deg' }] }}>
+                      <Icon name="chevron" size={20} color={c.brandSolid} />
+                    </View>
+                  </Pressable>
+                  {open[box.key] ? (
+                    <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
+                      {box.rows.length === 0 ? (
+                        <Text size={13} lh={1.4} tone="muted">
+                          {box.empty}
+                        </Text>
+                      ) : (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                          {box.rows.map((r) => (
+                            <View key={r.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: c.surfaceAlt }}>
+                              <Text size={13} lh={1.4} weight={600}>
+                                {r.name}
+                              </Text>
+                              {r.where ? (
+                                <Text size={12} lh={1.4} tone="muted">
+                                  {r.where}
+                                </Text>
+                              ) : null}
+                            </View>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          ) : null}
 
           {p.dirs.map((d, di) => (
             <View key={d.key} testID={'platform-' + d.key} style={{ marginTop: di === 0 ? 12 : 8, padding: 12, borderRadius: 22, backgroundColor: c.surface, borderWidth: 1, borderColor: c.outline }}>

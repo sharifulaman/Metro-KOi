@@ -32,6 +32,7 @@ export const gallery: GalleryEntry = {
               { icon: 'layers', value: '2', label: 'platforms' },
               { icon: 'locate', value: '220 m', label: 'from you' },
             ]}
+            services={{ shopsTitle: 'Shops', shopsCount: '1', shops: [{ name: 'Ghorer Bazar', where: '' }], noShops: 'None reported', atmsTitle: 'ATM booths', atmsCount: '1', atms: [{ name: 'One Bank', where: 'Gate B' }], noAtms: 'None reported' }}
             journeyLabel="Journey from here"
             view3dLabel="View in 3D"
             backLabel="Back"

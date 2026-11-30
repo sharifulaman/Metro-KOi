@@ -1,0 +1,713 @@
+{
+  "checkedAt": "2026-12-01",
+  "note": "Compiled from news reports, bank announcements and an unofficial station list; not verified on site. An empty gate list means the gate is not known.",
+  "sources": [
+    "https://www.prothomalo.com/lifestyle/shopping/ho562gcqub",
+    "https://www.thedailystar.net/ds/my-dhaka/news/black-garlic-and-the-metros-shopping-trail-4219596",
+    "https://www.czn24.com/capital/cjnhxdksfm0u",
+    "https://dhakametrorail.com/?p=1509",
+    "https://www.thedailystar.net/business/banking/news/eastern-bank-installs-atms-all-16-metro-rail-stations-3828521",
+    "https://www.observerbd.com/news/559951",
+    "https://www.dhakatribune.com/business/banks/383080/mercantile-bank-inaugurates-3-atm-booths-at-metro"
+  ],
+  "stations": {
+    "uttara-north": {
+      "shops": [
+        "Fresh Super Mart",
+        "Ghorer Bazar"
+      ],
+      "atms": [
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "City Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "One Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Trust Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "D"
+          ]
+        }
+      ]
+    },
+    "uttara-center": {
+      "shops": [
+        "Fresh Super Mart"
+      ],
+      "atms": [
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "C"
+          ]
+        }
+      ]
+    },
+    "uttara-south": {
+      "shops": [
+        "Polar Ice Cream"
+      ],
+      "atms": [
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "D"
+          ]
+        }
+      ],
+      "unconfirmed": [
+        "Polar Ice Cream"
+      ]
+    },
+    "pallabi": {
+      "shops": [
+        "Fresh Super Mart",
+        "Unimart Express",
+        "Indulge",
+        "Polar Ice Cream"
+      ],
+      "atms": [
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A",
+            "C"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "Trust Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "BRAC Bank",
+          "gates": []
+        }
+      ]
+    },
+    "mirpur-11": {
+      "shops": [
+        "Fresh Super Mart",
+        "Polar Ice Cream"
+      ],
+      "atms": [
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A",
+            "C"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "City Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "C"
+          ]
+        }
+      ]
+    },
+    "mirpur-10": {
+      "shops": [
+        "Fresh Super Mart"
+      ],
+      "atms": [
+        {
+          "bank": "BRAC Bank",
+          "gates": []
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": []
+        }
+      ]
+    },
+    "kazipara": {
+      "shops": [
+        "Unimart Express",
+        "Indulge",
+        "Tasty Treat",
+        "Cooper's Bakery"
+      ],
+      "atms": [
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": []
+        }
+      ]
+    },
+    "shewrapara": {
+      "shops": [
+        "Ghorer Bazar",
+        "Tasty Treat"
+      ],
+      "atms": [
+        {
+          "bank": "City Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A",
+            "C"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "B"
+          ]
+        }
+      ]
+    },
+    "agargaon": {
+      "shops": [],
+      "atms": [
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": []
+        }
+      ]
+    },
+    "bijoy-sarani": {
+      "shops": [
+        "Polar Ice Cream"
+      ],
+      "atms": [
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "B"
+          ]
+        }
+      ]
+    },
+    "farmgate": {
+      "shops": [
+        "Ghorer Bazar"
+      ],
+      "atms": [
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "One Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Trust Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Dhaka Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "BRAC Bank",
+          "gates": []
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": []
+        },
+        {
+          "bank": "Mercantile Bank",
+          "gates": []
+        }
+      ]
+    },
+    "karwan-bazar": {
+      "shops": [],
+      "atms": [
+        {
+          "bank": "City Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Dhaka Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Trust Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "One Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "D"
+          ]
+        }
+      ]
+    },
+    "shahbagh": {
+      "shops": [
+        "Ghorer Bazar"
+      ],
+      "atms": [
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "A"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "City Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "BRAC Bank",
+          "gates": []
+        }
+      ]
+    },
+    "dhaka-university": {
+      "shops": [
+        "Fresh Super Mart",
+        "Ghorer Bazar",
+        "Polar Ice Cream"
+      ],
+      "atms": [
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "B"
+          ]
+        },
+        {
+          "bank": "City Bank",
+          "gates": []
+        },
+        {
+          "bank": "Dhaka Bank",
+          "gates": []
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": []
+        },
+        {
+          "bank": "Mercantile Bank",
+          "gates": []
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": []
+        },
+        {
+          "bank": "UCB",
+          "gates": []
+        }
+      ]
+    },
+    "bangladesh-secretariat": {
+      "shops": [
+        "Fresh Super Mart",
+        "Ghorer Bazar"
+      ],
+      "atms": [
+        {
+          "bank": "City Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "C",
+            "D"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "Trust Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "BRAC Bank",
+          "gates": []
+        }
+      ]
+    },
+    "motijheel": {
+      "shops": [
+        "Fresh Super Mart"
+      ],
+      "atms": [
+        {
+          "bank": "Dhaka Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "Mercantile Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "NCC Bank",
+          "gates": [
+            "C"
+          ]
+        },
+        {
+          "bank": "Islami Bank",
+          "gates": [
+            "C",
+            "D"
+          ]
+        },
+        {
+          "bank": "City Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "Dutch-Bangla Bank",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "Eastern Bank (EBL)",
+          "gates": [
+            "D"
+          ]
+        },
+        {
+          "bank": "UCB",
+          "gates": [
+            "D"
+          ]
+        }
+      ]
+    }
+  }
+}

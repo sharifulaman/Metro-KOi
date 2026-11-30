@@ -6,9 +6,9 @@ import type { MapGate } from '@/components/map';
 import { Screen } from '@/components/ui';
 import { useStationGates } from '@/features/gates/useStationGates';
 import { useScreenLocation } from '@/features/map/useUserLocation';
-import { StationDemo } from '@/features/stations/StationDemo';
 import { StationMap } from '@/features/stations/StationMap';
 import { useDepartures } from '@/features/stations/useDepartures';
+import { useStationServices } from '@/features/stations/useStationServices';
 import { stationAltName, stationName, useStations } from '@/features/stations/useStations';
 import { useT } from '@/i18n';
 import { fmtClock, fmtNum } from '@/lib/fmt';
@@ -18,7 +18,7 @@ import { useSettings } from '@/store/settings';
 import { goBack } from '@/lib/nav';
 
 /** Station detail (design স্টেশন ৩): 2D map or 3D map header, both directions' next trains, facts, journey. Real timetable data. */
-function StationReal() {
+export default function StationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, lang } = useT();
   const router = useRouter();
@@ -33,6 +33,7 @@ function StationReal() {
     if (status === 'unknown') void request();
   }, [status, request]);
   const [tilt, setTilt] = useState(false);
+  const services = useStationServices(id);
   const [gatesOn, setGatesOn] = useState(false);
   const [platformsOn, setPlatformsOn] = useState(false);
   const [gate, setGate] = useState<string | undefined>();
@@ -85,6 +86,7 @@ function StationReal() {
   return (
     <StationDetailView
       testID="station-detail"
+      services={services}
       map={
         <StationMap
           stationId={st.id}
@@ -123,17 +125,14 @@ function StationReal() {
       ]}
       fullDay={{ label: t('station.fullDay'), onPress: () => router.push({ pathname: '/station/[id]/schedule', params: { id: st.id } }) }}
       journeyLabel={t('station.journeyFrom')}
+      view3dLabel={t('station.view3dShort')}
       backLabel={t('common.back')}
       favouriteLabel={t('common.favourite')}
       favourite={favourites.includes(st.id)}
       onBack={() => goBack()}
       onFavourite={() => toggleFavourite(st.id)}
       onJourney={() => router.push('/journey')}
+      onView3d={() => router.push(`/station/${st.id}/3d`)}
     />
   );
-}
-
-export default function StationScreen() {
-  const demo = useSettings((s) => s.demo !== false);
-  return demo ? <StationDemo /> : <StationReal />;
 }

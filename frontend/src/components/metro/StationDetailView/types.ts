@@ -13,7 +13,22 @@ export interface StationDetailDir {
   tiles: StationDetailTile[];
 }
 
+/** Two dropdowns above the train times: shops and ATM booths at the station, already translated. */
+export interface StationServices {
+  shopsTitle: string;
+  /** how many, already formatted */
+  shopsCount: string;
+  shops: { name: string; where: string }[];
+  noShops: string;
+  atmsTitle: string;
+  atmsCount: string;
+  atms: { name: string; where: string }[];
+  noAtms: string;
+}
+
 export interface StationDetailViewProps {
+  /** adds the shop and ATM dropdowns between the station name and the train times */
+  services?: StationServices;
   /** a real map for the header (replaces the pre-rendered picture and its train tag) */
   map?: ReactNode;
   /** 2D / 3D switch next to the favourite button */

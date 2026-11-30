@@ -19,7 +19,6 @@ interface SettingsState {
   autoRideBackground: boolean;
   favourites: string[];
   /** show the design's fixed sample data instead of the real timetable (off by default) */
-  demo: boolean;
   /** the journey screen's last From / To stations, restored on the next visit */
   /** 3D view: show the real map (OpenStreetMap buildings, streets and place names) */
   realMap3d: boolean;
@@ -33,7 +32,6 @@ interface SettingsState {
   setShareRides(v: boolean): void;
   setAutoRideBackground(v: boolean): void;
   toggleFavourite(stationId: string): void;
-  setDemo(v: boolean): void;
   setRealMap3d(v: boolean): void;
   setTripFrom(id: string | null): void;
   setTripTo(id: string | null): void;
@@ -51,7 +49,6 @@ export const useSettings = create<SettingsState>()(
       shareRides: false,
       autoRideBackground: false,
       favourites: [],
-      demo: false,
       realMap3d: true,
       // From follows the rider's nearest station once location is known; no made-up start before that
       tripFrom: null,
@@ -63,7 +60,6 @@ export const useSettings = create<SettingsState>()(
       setLocationAsked: (locationAsked) => set({ locationAsked }),
       setShareRides: (shareRides) => set({ shareRides }),
       setAutoRideBackground: (autoRideBackground) => set({ autoRideBackground }),
-      setDemo: (demo) => set({ demo }),
       setRealMap3d: (realMap3d) => set({ realMap3d }),
       setTripFrom: (tripFrom) => set({ tripFrom }),
       setTripTo: (tripTo) => set({ tripTo }),
@@ -74,8 +70,8 @@ export const useSettings = create<SettingsState>()(
       name: 'settings',
       version: 1,
       storage: createJSONStorage(() => zustandStorage('metro-koi')),
-      // v0 defaulted to the design's fixed sample times; show the real timetable instead
-      migrate: (persisted) => ({ ...(persisted as object), demo: false }) as SettingsState,
+      // older saved settings are kept as they are (the removed "sample data" flag is ignored)
+      migrate: (persisted) => persisted as SettingsState,
     },
   ),
 );

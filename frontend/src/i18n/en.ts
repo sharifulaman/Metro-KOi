@@ -372,6 +372,13 @@ export const en = {
     fallback: '3D is not available on this device yet. Showing the station cross-section instead.',
     crowdNote: 'Crowd bars appear only when riders report crowding.',
   },
+  services: {
+    shops: 'Shops',
+    noShops: 'No shop reported.',
+    atms: 'ATM booths',
+    noAtms: 'No ATM booth reported.',
+    unconfirmed: 'Not confirmed',
+  },
   card: {
     title: 'Card',
     hold: 'Hold your card to the back of the phone',
@@ -521,8 +528,6 @@ export const en = {
     themeSystem: 'System',
     themeLight: 'Light',
     themeDark: 'Dark',
-    demo: 'Sample data',
-    demoSub: 'Show the design’s example trains and times on Live and Stations. Turn off for real data.',
     notifications: 'Notifications',
     shareRides: 'Share my rides',
     shareRidesSub: 'Anonymous: helps others see where trains really are',

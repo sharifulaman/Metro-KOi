@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 
 import { JourneyView, type JourneyBadge, type JourneyOptionCardProps } from '@/components/metro';
 import { Button, ListRow, Sheet, Text } from '@/components/ui';
-import { DEMO_JOURNEY } from '@/data/demoJourney';
 import { ActiveTrip } from '@/features/journey/ActiveTrip';
 import { useJourney } from '@/features/journey/useJourney';
 import { metresBetween, useScreenLocation } from '@/features/map/useUserLocation';
@@ -22,8 +21,7 @@ type Field = 'from' | 'to';
 
 /**
  * Journey planner (design ১৬ · ১৮): From → To card, leave now / later, the fastest train as a card and the
- * next ones as rows. With "Sample data" on (More tab, default) it shows the design's example trip; off, the
- * timetable. After the last train it shows tomorrow morning's first trains from the timetable.
+ * next ones as rows, from live data and the timetable. After the last train it shows tomorrow morning's first trains from the timetable.
  */
 export default function JourneyScreen() {
   const { t, lang } = useT();
@@ -31,7 +29,6 @@ export default function JourneyScreen() {
   const { list, byId } = useStations();
   const rider = useRiderSession();
   const startRide = useStartRide();
-  const demo = useSettings((s) => s.demo !== false);
   // the last From / To the rider set is saved and comes back next time
   const from = useSettings((s) => s.tripFrom);
   const to = useSettings((s) => s.tripTo);
@@ -40,8 +37,8 @@ export default function JourneyScreen() {
   // From starts at the station nearest the rider (asks for location once), until they pick From themselves
   const { user, status, request } = useScreenLocation();
   useEffect(() => {
-    if (!demo && status === 'unknown') void request();
-  }, [demo, status, request]);
+    if (status === 'unknown') void request();
+  }, [status, request]);
   const [fromPicked, setFromPicked] = useState(false);
   const nearestId = user
     ? list.reduce<{ id: string; m: number } | null>((best, s) => {
@@ -51,11 +48,11 @@ export default function JourneyScreen() {
       }, null)?.id
     : undefined;
   useEffect(() => {
-    if (demo || fromPicked || !nearestId || nearestId === from) return;
+    if (fromPicked || !nearestId || nearestId === from) return;
     // the nearest station was the destination: keep the trip by moving the old start there
     if (nearestId === to) setTo(from);
     setFrom(nearestId);
-  }, [demo, fromPicked, nearestId, from, to, setFrom, setTo]);
+  }, [fromPicked, nearestId, from, to, setFrom, setTo]);
   const [picking, setPicking] = useState<Field | null>(null);
   const [laterMin, setLaterMin] = useState(0);
   const [showLater, setShowLater] = useState(false);
@@ -64,25 +61,8 @@ export default function JourneyScreen() {
   const differ = !!from && !!to && from !== to;
   const stops = differ && byId[from] && byId[to] ? Math.abs(byId[to].order - byId[from].order) : 0;
 
-  // sample mode: the design's trip (5:48 live, then +10 and +20 min), for any two different stations
-  const options: JourneyOption[] = (() => {
-    if (!demo || !differ) return real.options;
-    const dur = real.options[0]?.durationSec ?? Math.max(1, stops) * 144;
-    const direction = (byId[to]?.order ?? 0) > (byId[from]?.order ?? 0) ? 'SB' : 'NB';
-    const one = (gap: number, live: boolean): JourneyOption => ({
-      trainId: DEMO_JOURNEY.trainId,
-      direction,
-      departSec: DEMO_JOURNEY.departSec + gap,
-      arriveSec: DEMO_JOURNEY.departSec + gap + dur,
-      durationSec: dur,
-      waitSec: DEMO_JOURNEY.waitSec + gap,
-      fareBdt: null,
-      fareRapidPassBdt: null,
-      source: live ? 'live' : 'schedule',
-    });
-    return [one(0, true), ...DEMO_JOURNEY.gaps.map((g) => one(g, false))];
-  })();
-  const closed = !demo && real.closed;
+  const options: JourneyOption[] = real.options;
+  const closed = real.closed;
   const fares = faresFile as FaresFile;
   const fareAmt = differ && from && to ? fareFor(fares, from, to) : null;
   const fromOrigin = from === 'uttara-north' || to === 'uttara-north';
@@ -104,7 +84,7 @@ export default function JourneyScreen() {
   if (showLater && nextWaitSec != null && nextWaitSec <= 60) setShowLater(false);
 
   // waitSec is measured from the chosen leave time; show it from now
-  const waitOf = (o: JourneyOption) => (demo ? o.waitSec : o.waitSec + laterMin * 60);
+  const waitOf = (o: JourneyOption) => o.waitSec + laterMin * 60;
   // big times as in the design: "৫:৪৮" (Bangla drops the period word), "5:48 AM"
   const clock = (sec: number) => (lang === 'bn' ? fmtClock(sec, lang).split(' ').slice(1).join(' ') : fmtClock(sec, lang).split(' ')[0]);
   const badgeOf = (o: JourneyOption): JourneyBadge => (closed ? 'schedule' : o.source === 'live' ? 'live' : 'estimated');

@@ -44,7 +44,9 @@ export function useGateFlow(initialStation?: string | null) {
   }, [user, list]);
   const atStation = closestStation != null && closestStation.d <= NEAR_STATION_M;
 
-  const stationId = manual ?? (atStation ? closestStation!.id : null) ?? (initialStation && byId[initialStation] ? initialStation : 'farmgate');
+  // the nearest station shows by itself, however far; one the rider picked (station or gate) stays put.
+  // Without a location: the station the screen was opened with.
+  const stationId = manual ?? closestStation?.id ?? (initialStation && byId[initialStation] ? initialStation : 'farmgate');
   const station = byId[stationId];
   const stationLabel = station ? stationName(station, lang) : '';
   const { gates } = useStationGates(stationId);
@@ -95,13 +97,21 @@ export function useGateFlow(initialStation?: string | null) {
     nearestGate,
     mapGates,
     selected,
-    select: setChosen,
+    // picking a gate also holds its station, so it cannot switch under the rider while they walk
+    select: (g: Gate) => {
+      setManual(stationId);
+      setChosen(g);
+    },
     changeStation: (id: string) => {
       setManual(id);
       setChosen(null);
     },
     tracking,
-    startTracking: () => setTracking(true),
+    startTracking: () => {
+      setManual(stationId);
+      setChosen(selected);
+      setTracking(true);
+    },
     stopTracking: () => setTracking(false),
     target,
     rotation,

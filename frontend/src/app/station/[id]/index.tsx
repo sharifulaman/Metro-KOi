@@ -89,6 +89,8 @@ export default function StationScreen() {
       services={services}
       map={
         <StationMap
+          // the page fades the bottom of the map: keep the map credit above it
+          creditLift={56}
           stationId={st.id}
           tilt={threeD}
           zoom={threeD ? 16 : gatesOn || platformsOn ? 17.5 : undefined}
@@ -125,14 +127,12 @@ export default function StationScreen() {
       ]}
       fullDay={{ label: t('station.fullDay'), onPress: () => router.push({ pathname: '/station/[id]/schedule', params: { id: st.id } }) }}
       journeyLabel={t('station.journeyFrom')}
-      view3dLabel={t('station.view3dShort')}
       backLabel={t('common.back')}
       favouriteLabel={t('common.favourite')}
       favourite={favourites.includes(st.id)}
       onBack={() => goBack()}
       onFavourite={() => toggleFavourite(st.id)}
       onJourney={() => router.push('/journey')}
-      onView3d={() => router.push(`/station/${st.id}/3d`)}
     />
   );
 }

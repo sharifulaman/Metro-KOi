@@ -2,6 +2,7 @@ import { LINE_PATH } from '@/lib/lineGeo';
 
 import { STATION_SIZE_M, STATION_SPRITE } from './stationSprite';
 import { TRAIN_SPRITE } from './trainSprite';
+import { osmScripts } from './osmShim';
 
 /**
  * The HTML page that hosts Google Maps (Maps JavaScript API). It is shown in a
@@ -9,8 +10,10 @@ import { TRAIN_SPRITE } from './trainSprite';
  * function, `window.__set(payload)` (see payload.ts). Taps go back out as
  * `{type:'station'|'train', id}` messages. Colours all arrive in the payload, so
  * the page itself holds none. (The script avoids backticks: it lives in a TS template.)
+ *
+ * With `osmTileUrl` the same page draws on OpenStreetMap instead (osmShim.ts): the backup when Google cannot.
  */
-export function mapPage(apiKey: string, lang: 'bn' | 'en', mapId: string, dark: boolean): string {
+export function mapPage(apiKey: string, lang: 'bn' | 'en', mapId: string, dark: boolean, osmTileUrl?: string): string {
   const path = JSON.stringify(LINE_PATH.map(([lat, lng]) => ({ lat: +lat.toFixed(6), lng: +lng.toFixed(6) })));
   const src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&callback=__init&loading=async&v=weekly&language=${lang}&region=BD`;
   return `<!doctype html>
@@ -79,6 +82,14 @@ var walkLine=null,headUp=false,routeCasing=null,routeLine=null,me=null,meRing=nu
 function send(m){var s=JSON.stringify(m);if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(s);else parent.postMessage(s,'*');}
 function fail(kind){send({type:'error',kind:kind});var e=document.getElementById('err'),t=pending||S;e.hidden=false;e.textContent=(t&&t.errorText)||'Google Maps unavailable';if(t){e.style.background=t.theme.bg;e.style.color=t.theme.inkMuted;}}
 window.gm_authFailure=function(){fail('auth');};
+var OSM=${osmTileUrl ? 'true' : 'false'},tilesSeen=false;
+if(!OSM){
+  /* billing, quota or "API not enabled" problems are only written to the console */
+  var consoleError=console.error;
+  console.error=function(){if(String(arguments[0]).indexOf('Google Maps JavaScript API error')>=0)fail('auth');return consoleError.apply(console,arguments);};
+  /* no map drawn after 15 s (blocked, hanging, very bad network): give up on Google */
+  setTimeout(function(){if(!tilesSeen)fail('load');},15000);
+}
 window.__set=function(p){if(!ready){pending=p;return;}apply(p);};
 window.addEventListener('message',function(e){if(e.source!==parent)return;try{window.__set(JSON.parse(e.data));}catch(_){}});
 window.addEventListener('error',function(){});
@@ -122,6 +133,7 @@ window.__init=function(){
     d.classList.toggle('dots',map.getZoom()<13.2);
     styleLine();
   });
+  if(!OSM)google.maps.event.addListenerOnce(map,'tilesloaded',function(){tilesSeen=true;});
   // the projection arrives a moment after the first placement: redo the framing so the sheet/top offsets apply
   google.maps.event.addListenerOnce(map,'idle',function(){proj=true;if(S){placed=false;setView(S.view);placed=true;}});
   ready=true;
@@ -373,11 +385,12 @@ function apply(p){
   syncUser(p);
   syncWalk(p);
   syncPlatforms(p);
+  var credit=document.getElementById('osmc');if(credit)credit.style.bottom=(p.view.bottom+p.creditLift+6)+'px';
   var v=p.view,k=v.mode+'|'+(v.mode==='focus'?v.lat.toFixed(6)+','+v.lng.toFixed(6)+','+v.zoom:'')+'|'+v.top+'|'+v.bottom+'|'+(v.shiftX||0)+'|'+v.key;
   if(k!==viewKey){viewKey=k;setView(v);setTilt(v);placed=true;}else setTilt(v);
   syncHeading(p);
 }
 </script>
-<script async defer src="${src}" onerror="fail('load')"></script>
+${osmTileUrl ? osmScripts(osmTileUrl) : `<script async defer src="${src}" onerror="fail('load')"></script>`}
 </body></html>`;
 }

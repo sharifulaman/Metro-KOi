@@ -6,7 +6,6 @@ import { ScreenHeader } from '@/components/metro';
 import { Card, IconTile, InfoNote, ListRow, Screen, SectionLabel, Segmented, SwitchRow, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import type { Lang, ThemeMode } from '@/models';
-import { useDbStatus } from '@/features/db/useDbStatus';
 import { enableNotifications } from '@/features/notify/notify';
 import { disableBackgroundRide, enableBackgroundRide } from '@/features/ride/backgroundRide';
 import { openAppSettings, showAlert } from '@/lib/alert';
@@ -37,19 +36,9 @@ export default function MoreScreen() {
   };
   const { setLang, setThemeMode, setNotifications } = useSettings.getState();
   const [showCredits, setShowCredits] = useState(false);
-  const db = useDbStatus();
-  const dbTone = db.state === 'connected' ? 'live' : db.state === 'checking' ? 'neutral' : 'danger';
-  const dbText = db.state === 'connected' ? t('more.dbConnected') : db.state === 'checking' ? t('db.checking') : t('more.dbNotConnected');
   return (
     <Screen scroll gap={4} withTabBar>
       <ScreenHeader title={t('more.title')} />
-      <InfoNote
-        tone={dbTone}
-        icon={db.state === 'connected' ? 'layers' : 'info'}
-        text={dbText}
-        action={db.state === 'checking' ? undefined : { label: t('more.dbRetry'), onPress: () => void db.refetch() }}
-        testID="db-status"
-      />
       <SectionLabel text={t('more.language')} />
       <Segmented<Lang> value={lang} onChange={setLang} options={[{ value: 'bn', label: 'বাংলা' }, { value: 'en', label: 'English' }]} testID="lang" />
       <SectionLabel text={t('more.theme')} />

@@ -54,8 +54,6 @@ export function LiveReal() {
   const setRealMap = useSettings((s) => s.setRealMap3d);
   const [mapStatus, setMapStatus] = useState<'loading' | 'ok' | 'fail' | undefined>();
   const [selGate, setSelGate] = useState<string | undefined>();
-  /** show only trains reported live by riders (hide the timetable's estimated ones) */
-  const [liveOnly, setLiveOnly] = useState(false);
   const [userFocus, setUserFocus] = useState<{ lat: number; lng: number } | null>(null);
   // why locate found no position: the permission was refused, or the phone's GPS is switched off
   const [locNote, setLocNote] = useState<null | 'denied' | 'gpsOff' | 'noCompass'>(null);
@@ -102,8 +100,7 @@ export function LiveReal() {
   const platformNo = (dir: Direction, idx: number) => (idx === lastIdx ? 1 : dir === 'SB' ? 1 : 2);
 
   // every train carries a tag; a train standing at a station says so
-  const shown = liveOnly ? trains.filter((tr) => tr.state !== 'ESTIMATED') : trains;
-  const mapTrains: MapTrain[] = shown.map((tr) => {
+  const mapTrains: MapTrain[] = trains.map((tr) => {
     const base = { id: tr.id, dir: tr.dir, state: tr.state, f: fractionOf(model, tr.s), women: t('live.womenCoach') };
     if (tr.dwellLeftSec != null) {
       const sg = trainSegment(model, tr);
@@ -297,7 +294,7 @@ export function LiveReal() {
   const closedUntil = playback.closedUntil;
 
   // line closed: a train waits at each terminal for its first run (both on platform 1 at their terminus)
-  const parked: MapTrain[] = closedUntil && !liveOnly
+  const parked: MapTrain[] = closedUntil
     ? (['SB', 'NB'] as const).map((dir) => {
         const c = dhakaClock(closedUntil);
         const hh = String(Math.floor(c.sec / 3600)).padStart(2, '0');
@@ -320,6 +317,8 @@ export function LiveReal() {
   return (
     <Screen bleed>
       <GoogleMapView
+        // keeps the map credit clear of the sheet's rounded top
+        creditLift={14}
         stations={list.map((s, i) => ({ id: s.id, label: stationName(s, lang), f: fractionOf(model, model.chainage[i]) }))}
         trains={[...mapTrains, ...parked]}
         selectedStation={selStation ?? (train ? undefined : focusId)}
@@ -363,8 +362,18 @@ export function LiveReal() {
           <Stack direction="row" gap={2} justify="between" align="start">
             <Stack gap={2}>
               <Stack direction="row" gap={2} align="center">
-                <GlassPill size="sm" icon="train" label={t('live.trainsCount', { count: shown.length })} testID="counts" />
-                <GlassPill size="sm" dot={liveOnly ? undefined : 'live'} label={t('common.live')} active={liveOnly} onPress={() => setLiveOnly((v) => !v)} accessibilityLabel={t('common.live')} testID="live-only" />
+                <GlassPill size="sm" icon="train" label={t('live.trainsCount', { count: trains.length })} testID="counts" />
+                {/* the one live switch: a tap shares my position (go live), another tap stops; green dot while live */}
+                <GlassPill
+                  size="sm"
+                  icon="live"
+                  label={t('common.live')}
+                  status={ride ? 'on' : 'off'}
+                  loading={starting}
+                  onPress={() => void toggleLive()}
+                  accessibilityLabel={t(ride ? 'live.stopLive' : 'live.goLive')}
+                  testID="live-toggle"
+                />
               </Stack>
               {nearest && !train && collapsed ? <GlassPill size="sm" icon="locate" label={t('live.youAre', { m: fmtDistance(nearest.metres, lang), name: nearestName })} testID="near-you" /> : null}
             </Stack>
@@ -415,21 +424,6 @@ export function LiveReal() {
         </Stack>
 
         <Stack overlay="fill" justify="end">
-          {/* one tap to go live from the phone's position, one tap to stop; a picked train has its own button in the open sheet */}
-          {ride || !train || collapsed ? (
-            <Stack padX={4} padY={3} direction="row" justify="center">
-              <Button
-                label={t(ride ? 'live.stopLive' : 'live.goLive')}
-                icon={ride ? 'stop' : 'train'}
-                variant={ride ? 'secondary' : 'primary'}
-                size="md"
-                floating
-                loading={starting}
-                onPress={() => void toggleLive()}
-                testID="live-toggle"
-              />
-            </Stack>
-          ) : null}
           <Sheet docked withTabBar collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} maxHeight={0.5} peek={null}>
             {train && seg ? (
               <>

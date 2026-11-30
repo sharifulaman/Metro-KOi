@@ -7,7 +7,7 @@ import { useT } from '@/i18n';
 import { useRider } from '@/store/rider';
 
 /** The real map around one station: the line, every station, the trains, and the rider's own dot. 2D, or tilted 3D with buildings. */
-export function StationMap({ stationId, height, tilt, zoom = ZOOM_NEAR, gates, selectedGate, onGatePress, platformSigns, walkTo, headingUp, onCompass }: { stationId: string; height?: number; tilt?: boolean; zoom?: number; gates?: MapGate[]; selectedGate?: string; onGatePress?(id: string): void; platformSigns?: Record<'SB' | 'NB', string>; walkTo?: { lat: number; lng: number } | null; headingUp?: boolean; onCompass?(): void }) {
+export function StationMap({ stationId, height, tilt, zoom = ZOOM_NEAR, gates, selectedGate, onGatePress, platformSigns, walkTo, headingUp, onCompass, creditLift }: { stationId: string; height?: number; tilt?: boolean; zoom?: number; gates?: MapGate[]; selectedGate?: string; onGatePress?(id: string): void; platformSigns?: Record<'SB' | 'NB', string>; walkTo?: { lat: number; lng: number } | null; headingUp?: boolean; onCompass?(): void; creditLift?: number }) {
   const { t, lang } = useT();
   const { list, byId } = useStations();
   const { trains, model } = useTrains(1000);
@@ -22,6 +22,7 @@ export function StationMap({ stationId, height, tilt, zoom = ZOOM_NEAR, gates, s
   return (
     <GoogleMapView
       height={height}
+      creditLift={creditLift}
       zoom={zoom}
       focus={idx >= 0 ? fractionOf(model, model.chainage[idx]) : 0.5}
       stations={list.map((s, i) => ({ id: s.id, label: stationName(byId[s.id] ?? s, lang), f: fractionOf(model, model.chainage[i]) }))}

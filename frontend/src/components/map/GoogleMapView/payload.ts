@@ -20,6 +20,7 @@ export interface MapPayload {
   /** 2D: the selected station's platform signs, one each side of the track (the 3D scene draws its own) */
   platforms: { id: 'SB' | 'NB'; label: string; color: string; lat: number; lng: number }[];
   realMap: boolean;
+  creditLift: number;
   /** app language: names on the 3D map (streets, landmarks) follow it */
   lang?: string;
   gates: { id: string; letter: string; label: string; lat: number; lng: number }[];
@@ -199,6 +200,7 @@ export function buildPayload(p: GoogleMapViewProps, c: Palette, dark: boolean, r
     platformSigns: p.platformSigns ?? null,
     platforms: platformPins(p),
     realMap: p.realMap !== false,
+    creditLift: p.creditLift ?? 0,
     route,
     user: p.user ? { lat: p.user.lat, lng: p.user.lng, accuracy: p.user.accuracy ?? 0, heading: p.user.heading ?? null } : null,
     walk: p.walkTo ?? null,

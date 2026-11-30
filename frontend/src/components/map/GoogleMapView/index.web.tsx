@@ -7,8 +7,6 @@ import { useSettings } from '@/store/settings';
 import { layout } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-import { Text } from '../../ui/Text';
-
 import { cityPage } from './cityPage';
 import { mapPage } from './page';
 import { scenePage } from './scenePage';
@@ -18,7 +16,7 @@ import type { GoogleMapViewProps } from './types';
 
 /** Web build: the same Google Maps page in an iframe (srcdoc), driven with postMessage. */
 export function GoogleMapView(props: GoogleMapViewProps) {
-  const { children, height, testID, errorText, onStationPress, onTrainPress, onGatePress } = props;
+  const { children, height, testID, onStationPress, onTrainPress, onGatePress } = props;
   const { c, dark } = useTheme();
   const lang = useSettings((s) => s.lang);
   const win = useWindowDimensions();
@@ -30,16 +28,25 @@ export function GoogleMapView(props: GoogleMapViewProps) {
   const city = base.view.tilt;
   // the three.js scene needs its library from the CDN; offline it reports an error and the canvas page takes over
   const [engineFailed, setEngineFailed] = useState(false);
-  // 2D with no internet / no key / a rejected key: the offline scene (flat, top-down) takes over; 3D tries Google again next time
+  // 2D: Google first; no key / rejected / not loading -> OpenStreetMap; no map tiles either -> the offline drawing.
+  // Leaving 3D tries Google again.
   const [googleFailed, setGoogleFailed] = useState(false);
+  const [osmFailed, setOsmFailed] = useState(false);
   useEffect(() => {
-    if (city) setGoogleFailed(false);
+    if (!city) return;
+    setGoogleFailed(false);
+    setOsmFailed(false);
   }, [city]);
-  const offline2d = !city && (googleFailed || !config.googleMapsKey);
-  const mode = city ? (engineFailed ? 'city' : 'scene') : offline2d ? (engineFailed ? 'city' : 'flat') : 'google';
+  const noGoogle = googleFailed || !config.googleMapsKey;
+  const mode = city ? (engineFailed ? 'city' : 'scene') : !noGoogle ? 'google' : !osmFailed ? 'osm' : engineFailed ? 'city' : 'flat';
   const payload = mode === 'flat' ? { ...base, view: { ...base.view, flat: true } } : base;
   const html = useMemo(
-    () => (mode === 'scene' || mode === 'flat' ? scenePage(dark) : mode === 'city' ? cityPage(dark) : mapPage(config.googleMapsKey, lang, config.googleMapId, dark)),
+    () =>
+      mode === 'scene' || mode === 'flat'
+        ? scenePage(dark)
+        : mode === 'city'
+          ? cityPage(dark)
+          : mapPage(config.googleMapsKey, lang, config.googleMapId, dark, mode === 'osm' ? config.osmTileUrl : undefined),
     [mode, lang, dark],
   );
   const message = JSON.stringify(payload);
@@ -55,6 +62,7 @@ export function GoogleMapView(props: GoogleMapViewProps) {
         const m = JSON.parse(e.data) as { type: string; id?: string; kind?: string; state?: string; n?: number; key?: string; data?: string };
         if (m.type === 'error' && m.kind === 'engine') setEngineFailed(true);
         else if (m.type === 'error' && (m.kind === 'load' || m.kind === 'auth')) setGoogleFailed(true);
+        else if (m.type === 'error' && m.kind === 'tiles') setOsmFailed(true);
         else if (m.type === 'tileGet' && m.key != null && m.n != null) frame.current?.contentWindow?.postMessage(JSON.stringify({ __tile: [m.n, getTile(m.key)] }), '*');
         else if (m.type === 'tilePut' && m.key && m.data) putTile(m.key, m.data);
         else if (m.type === 'station' && m.id) handlers.current.onStationPress?.(m.id);
@@ -71,15 +79,7 @@ export function GoogleMapView(props: GoogleMapViewProps) {
 
   return (
     <View testID={testID} style={[{ overflow: 'hidden', backgroundColor: c.mapGround }, height != null ? { height } : { flex: 1 }]}>
-      {config.googleMapsKey || city || offline2d ? (
-        <iframe key={mode} ref={frame} title="Metro Koi map" srcDoc={html} onLoad={post} style={{ border: 0, width: '100%', height: '100%', display: 'block' }} />
-      ) : (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <Text tone="muted" align="center">
-            {errorText}
-          </Text>
-        </View>
-      )}
+      <iframe key={mode} ref={frame} title="Metro Koi map" srcDoc={html} onLoad={post} style={{ border: 0, width: '100%', height: '100%', display: 'block' }} />
       {children}
       {props.compass ? <CompassButton headingUp={props.compass.headingUp} heading={props.user?.heading ?? null} onPress={props.compass.onPress} label={props.compass.label} top={(props.topInset ?? 0) + 12} /> : null}
     </View>

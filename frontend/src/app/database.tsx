@@ -34,7 +34,14 @@ export default function DatabaseScreen() {
     <Screen scroll gap={4}>
       <ScreenHeader title={t('db.title')} onBack={() => goBack()} backLabel={t('common.back')} />
       <SectionLabel text={t('db.cloud')} />
-      <InfoNote icon="info" tone={configured && q.isSuccess ? 'live' : 'neutral'} text={status} />
+      {/* green when connected; when the connection fails, offer to check again */}
+      <InfoNote
+        icon={configured && q.isSuccess ? 'check' : 'info'}
+        tone={configured && q.isSuccess ? 'brand' : configured && q.isError ? 'danger' : 'neutral'}
+        text={status}
+        action={configured && q.isError ? { label: t('more.dbRetry'), onPress: () => void q.refetch() } : undefined}
+        testID="db-status"
+      />
       <Card padding={3}>
         <ListRow title={t('db.timetable')} subtitle={t('db.timetableSub', { v: q.data?.version ?? t('db.unknown'), at })} leading={<IconTile icon="calendar" tone="neutral" />} divider />
         <ListRow title={t('db.trains')} subtitle={t('db.trainsSub', { n: q.data ? n(q.data.trains) : t('db.unknown') })} leading={<IconTile icon="train" tone="neutral" />} divider />

@@ -125,7 +125,9 @@ export interface GoogleMapViewProps {
   focusShiftX?: number;
   /** Fixed height (previews); fills the parent when omitted. */
   height?: number;
-  /** Shown instead of the map when Google Maps cannot load (no key, key rejected, offline). */
+  /** px to raise the map credit, where the screen fades or covers the bottom of the map */
+  creditLift?: number;
+  /** Shown by the Google page the moment it fails, until the backup map takes over. */
   errorText: string;
   testID?: string;
 }

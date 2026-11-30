@@ -133,10 +133,11 @@ export default function StationScheduleScreen() {
                 <Text weight={700} tone={current ? 'brand' : 'ink'}>
                   {hourLabel(h.hour)}
                 </Text>
-                <Text variant="label" tone="muted">
-                  {current ? t('timetable.current') + ' · ' : ''}
-                  {t('stationDay.count', { n: fmtNum(h.items.length, lang) })}
-                </Text>
+                {current ? (
+                  <Text variant="label" tone="muted">
+                    {t('timetable.current')}
+                  </Text>
+                ) : null}
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {h.items.map(({ train, i }) => {

@@ -28,7 +28,6 @@ function Demo() {
       onChangeStation={() => undefined}
       nearestNote="আপনার নিকটতম স্টেশন: ফার্মগেট · ২.৮ কি.মি. দূরে"
       map={<View style={{ flex: 1, backgroundColor: '#DDE7E2' }} />}
-      view3d={{ active: false, label: '৩ডি মানচিত্রে যান', onPress: () => undefined }}
       mapNote="গেটের জায়গা অনুমান"
       gates={gates.map((g) => ({ ...g, tag: 'কাছের ও সহজ', selected: g.gate === sel, onPress: () => setSel(g.gate) }))}
       actionLabel={`গেট ${sel} দিয়ে বের হব`}

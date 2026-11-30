@@ -1,4 +1,4 @@
-import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MAX_CONTENT_W, useResponsive } from '@/theme/useResponsive';
@@ -13,9 +13,8 @@ import { Text } from '../../ui/Text';
 import type { GateFinderViewProps } from './types';
 
 const MAP_H = 240;
-const blur = Platform.OS === 'web' ? ({ backdropFilter: 'blur(12px)' } as object) : {};
 
-/** Step 1 of the exit-gate flow: choose the station and the gate on the real map (3D on request), then start the tracker. */
+/** Step 1 of the exit-gate flow: choose the station and the gate on the real map, then start the tracker. */
 export function GateFinderView(p: GateFinderViewProps) {
   const { c } = useTheme();
   const { gutter } = useResponsive();
@@ -78,21 +77,6 @@ export function GateFinderView(p: GateFinderViewProps) {
 
         <View style={{ height: MAP_H, borderRadius: 20, overflow: 'hidden', backgroundColor: c.mapGround, borderWidth: 1, borderColor: c.outline }}>
           <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>{p.map}</View>
-          <Pressable
-            testID="gate-3d-toggle"
-            accessibilityRole="button"
-            accessibilityLabel={p.view3d.label}
-            accessibilityState={{ selected: p.view3d.active }}
-            onPress={p.view3d.onPress}
-            style={[
-              { position: 'absolute', top: 10, right: 10, minWidth: 46, height: 46, paddingHorizontal: 8, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: p.view3d.active ? c.brandSolid : c.glassMap, boxShadow: '0 4px 14px rgba(14,26,22,0.16)' },
-              blur,
-            ]}
-          >
-            <Text size={14} lh={1.2} weight={700} color={p.view3d.active ? c.onBrandSolid : c.ink}>
-              {p.view3d.active ? '2D' : '3D'}
-            </Text>
-          </Pressable>
           {p.mapNote ? (
             <View style={{ position: 'absolute', left: 8, bottom: 8, paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, backgroundColor: c.glassMap, maxWidth: '70%' }}>
               <Text size={11} lh={1.3} weight={600} tone="muted" numberOfLines={2}>

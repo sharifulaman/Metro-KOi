@@ -27,8 +27,6 @@ export interface GateFinderViewProps {
   nearestNote?: string;
   /** the real map around the station, with the gate pins (fills the map card) */
   map: ReactNode;
-  /** the 3D / 2D switch on the map: `active` = 3D is showing; `label` is the accessible name */
-  view3d: { active: boolean; label: string; onPress(): void };
   /** small note on the map, e.g. "Gate spots are approximate" */
   mapNote?: string;
   gates: GateFinderGate[];

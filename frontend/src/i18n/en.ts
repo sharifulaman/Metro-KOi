@@ -97,6 +97,7 @@ export const en = {
     },
     nextStationIs: 'Next station: {{name}}',
     goLive: 'Go live',
+    stopLive: 'Stop live',
     kmh: 'km/h',
     reachesYou: 'Reaches {{name}} (nearest to you) in {{eta}}',
     passedYou: 'Already passed {{name}} (nearest to you)',

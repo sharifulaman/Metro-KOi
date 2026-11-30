@@ -12,7 +12,7 @@ export function StationMap({ stationId, height, tilt, zoom = ZOOM_NEAR, gates, s
   const { list, byId } = useStations();
   const { trains, model } = useTrains(1000);
   const { user } = useScreenLocation();
-  const riding = useRider((s) => !!s.session);
+  const riding = useRider((s) => s.phase === 'active');
   // the compass is read only where the map offers heading-up (the gate finder)
   const compass = useHeading(!!onCompass && !riding && !!user);
   // walking slowly the compass shows where the phone faces; on the move (> 2 m/s) the GPS course is truer

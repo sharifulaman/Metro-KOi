@@ -7,6 +7,7 @@ import { canShare, detectSignals, scoreSignals, type SnappedSample } from '@/lib
 import stationsFile from '@/data/stations.json';
 import line from '@/data/line6.json';
 import type { Direction, RiderSignals, StopReason } from '@/models';
+import { useAutoRide } from '@/store/autoRide';
 import { useLive } from '@/store/live';
 import { useRider } from '@/store/rider';
 
@@ -156,6 +157,9 @@ export function useRiderSession() {
         }
         const score = scoreSignals(signals.current);
         st.update({ score, lastF: snap.f, lastSpd: spd });
+        // started without picking a train or route: take the direction once the ride detector knows it
+        const auto = useAutoRide.getState();
+        if (!dir && auto.phase === 'ON_TRAIN' && auto.dir) st.update({ direction: auto.dir });
         if (!canShare(signals.current)) return;
 
         // Offline (not connected) the ride still runs on the phone: the trip view uses the timetable and GPS.
@@ -190,5 +194,5 @@ export function useRiderSession() {
     [stop],
   );
 
-  return { phase, session, helping, start, stop, sharing: !!session && session.score >= 3 && !!session.acked };
+  return { phase, session, helping, start, stop, sharing: phase === 'active' && !!session && session.score >= 3 && !!session.acked };
 }

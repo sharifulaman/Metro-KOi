@@ -8,7 +8,7 @@ import { useRiderSession, type RideOptions } from './useRiderSession';
 
 /**
  * "I'm on this train": starts the ride at once (location is already allowed from the first launch) and lands
- * on Journey. No explainer page: if the rider is not near the metro line, or location is off, a short message
+ * on Journey (unless `stay`). No explainer page: if the rider is not near the metro line, or location is off, a short message
  * says so instead.
  */
 export function useStartRide() {
@@ -16,10 +16,18 @@ export function useStartRide() {
   const router = useRouter();
   const { t } = useT();
   return useCallback(
-    async (opts: RideOptions = {}) => {
-      const ok = await rider.start(opts);
+    async (opts: RideOptions = {}, { stay = false }: { stay?: boolean } = {}) => {
+      let ok: boolean;
+      try {
+        ok = await rider.start(opts);
+      } catch {
+        // no position at all (GPS switched off): never leave a half-started ride behind
+        if (useRider.getState().phase === 'active') rider.stop('user');
+        showAlert(t('rider.cantLive'), t('live.gpsOff'), t('rider.ok'));
+        return;
+      }
       if (ok) {
-        router.navigate('/journey');
+        if (!stay) router.navigate('/journey');
         return;
       }
       const st = useRider.getState();

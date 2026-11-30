@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 
 import { GoogleMapView, ZOOM_NEAR, type MapGate, type MapHints, type MapTrain } from '@/components/map';
-import { BrandBar, NextTrainRow, RideBanner, SegmentProgress, Speedometer, StationHeader } from '@/components/metro';
+import { BrandBar, NextTrainRow, SegmentProgress, Speedometer, StationHeader } from '@/components/metro';
 import { Button, Chip, GlassPill, IconButton, InfoNote, Screen, Sheet, Stack, StatusBadge, Text } from '@/components/ui';
 import { useStationGates } from '@/features/gates/useStationGates';
 import { usePlayback } from '@/features/map/usePlayback';
@@ -34,8 +34,11 @@ export function LiveReal() {
   const { trains, model, now } = useTrains(500, true);
   const favourites = useSettings((s) => s.favourites);
   const rider = useRiderSession();
+  // an ended ride keeps its session (for the thank-you screen), so "am I live?" is the phase, not the session
+  const ride = rider.phase === 'active' ? rider.session : null;
   const auto = useAutoRide();
   const startRide = useStartRide();
+  const [starting, setStarting] = useState(false);
   const playback = usePlayback(now);
   const [selStation, setSelStation] = useState<string | undefined>();
   const [selTrain, setSelTrain] = useState<string | undefined>();
@@ -211,9 +214,16 @@ export function LiveReal() {
 
   // "I'm on this train": share my position so others see it live (only possible near the line)
   const goLive = (tr: Train) => void startRide({ direction: tr.dir });
+  // the easy way: no train or route to pick, and the rider stays on this map
+  const toggleLive = async () => {
+    if (ride) return rider.stop('user');
+    setStarting(true);
+    await startRide({ direction: auto.dir, fromStationId: auto.fromStationId }, { stay: true });
+    setStarting(false);
+  };
 
   // while live: the trip (or the rest of the line in my direction) drawn on the map
-  const sess = rider.session;
+  const sess = ride;
   const iFrom = sess?.fromStationId ? model.stationIds.indexOf(sess.fromStationId) : -1;
   const iTo = sess?.toStationId ? model.stationIds.indexOf(sess.toStationId) : -1;
   const liveRoute = sess && iFrom >= 0 && iTo >= 0 ? { from: fractionOf(model, model.chainage[iFrom]), to: fractionOf(model, model.chainage[iTo]) } : null;
@@ -325,8 +335,8 @@ export function LiveReal() {
         selectedGate={selGate}
         onGatePress={(id) => setSelGate((cur) => (cur === id ? undefined : id))}
         womenLabel={t('live.womenCoach')}
-        // the rider's own dot is hidden while they ride: they are the "YOU" train
-        user={rider.session || !user ? undefined : { ...user, heading: myHeading }}
+        // the rider's own dot is hidden once they are drawn as a train; until the direction is known the dot stays
+        user={(ride && (ride.acked || (ride.direction && ride.lastF != null))) || !user ? undefined : { ...user, heading: myHeading }}
         headingUp={headingUp && myHeading != null && !view3d}
         // no separate compass button: the locate button cycles centre -> turn with phone -> north up
         tilt={view3d}
@@ -405,38 +415,21 @@ export function LiveReal() {
         </Stack>
 
         <Stack overlay="fill" justify="end">
-          <Stack padX={4} padY={3} gap={2} direction="row" justify="between" align="end">
-            {rider.session ? (
-              <Stack flex>
-                <RideBanner
-                  live={rider.sharing}
-                  title={`${t('rider.sharing')}${rider.sharing ? '' : ' · ' + t('rider.waiting')}`}
-                  subtitle={
-                    rider.session.fromStationId && rider.session.toStationId
-                      ? `${nameOf(rider.session.fromStationId)} → ${nameOf(rider.session.toStationId)} · ${t('rider.helping', { count: fmtNum(rider.helping, lang) })}`
-                      : t('rider.helping', { count: fmtNum(rider.helping, lang) })
-                  }
-                  stopLabel={t('common.close')}
-                  onStop={() => rider.stop('user')}
-                  onPress={() => router.push('/rider')}
-                />
-              </Stack>
-            ) : auto.phase === 'ON_TRAIN' ? (
-              // detected automatically (not shared yet): which train, the next stop, and one tap to share
-              <Stack flex>
-                <RideBanner
-                  live={false}
-                  title={auto.trainId ? t('autoRide.onTrain', { id: auto.trainId }) : t('autoRide.onTrainNoId')}
-                  subtitle={auto.nextStationId ? t('autoRide.next', { name: nameOf(auto.nextStationId), eta: auto.nextEtaSec != null ? fmtMmSs(auto.nextEtaSec, lang) : '—' }) : ''}
-                  stopLabel={t('autoRide.share')}
-                  onStop={() => void rider.start({ direction: auto.dir, fromStationId: auto.fromStationId })}
-                  testID="auto-ride-banner"
-                />
-              </Stack>
-            ) : (
-              <Stack />
-            )}
-          </Stack>
+          {/* one tap to go live from the phone's position, one tap to stop; a picked train has its own button in the open sheet */}
+          {ride || !train || collapsed ? (
+            <Stack padX={4} padY={3} direction="row" justify="center">
+              <Button
+                label={t(ride ? 'live.stopLive' : 'live.goLive')}
+                icon={ride ? 'stop' : 'train'}
+                variant={ride ? 'secondary' : 'primary'}
+                size="md"
+                floating
+                loading={starting}
+                onPress={() => void toggleLive()}
+                testID="live-toggle"
+              />
+            </Stack>
+          ) : null}
           <Sheet docked withTabBar collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} maxHeight={0.5} peek={null}>
             {train && seg ? (
               <>
@@ -481,7 +474,7 @@ export function LiveReal() {
                   <Stack flex>
                     <Button label={t('train.open')} variant="secondary" size="md" fullWidth onPress={() => router.push(`/train/${train.id}`)} />
                   </Stack>
-                  {!rider.session ? (
+                  {!ride ? (
                     <Stack flex>
                       <Button label={t('live.goLive')} icon="train" size="md" fullWidth onPress={() => goLive(train)} testID="go-live" />
                     </Stack>

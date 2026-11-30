@@ -99,6 +99,7 @@ export const bn: Dict = {
     },
     nextStationIs: 'পরের স্টেশন: {{name}}',
     goLive: 'লাইভ হন',
+    stopLive: 'লাইভ বন্ধ করুন',
     kmh: 'কিমি/ঘণ্টা',
     reachesYou: '{{name}} (আপনার সবচেয়ে কাছে) পৌঁছাবে {{eta}}-এ',
     passedYou: '{{name}} (আপনার সবচেয়ে কাছে) পার হয়ে গেছে',
